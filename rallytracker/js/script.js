@@ -276,10 +276,11 @@ function deleteMarchTime(index) {
 }
 
 function clearAllData() {
-    if (confirm("Are you sure you want to delete all data? This cannot be undone.")) {
+    if (confirm("Delete all saved rallies and march times? This cannot be undone.")) {
         marchTimes = [];
         rallies = [];
-        localStorage.clear();
+        localStorage.removeItem("marchTimes");
+        localStorage.removeItem("rallies");
         renderMarchTimes();
         renderRallies();
         updatePlayerDropdown();
