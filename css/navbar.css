@@ -1,93 +1,178 @@
-/* Ensure the navbar stays fixed on the left */
-.wosnerds-navbar-container {
-	background-color: #e8e8e8;
-	width: 250px;
-	height: 100vh;
-	position: fixed;
-	top: 0;
-	left: 0;
-	display: flex;
-	flex-direction: column;
-	align-items: center;
-        padding-top: 0;
-	box-shadow: 2px 0 5px rgba(0, 0, 0, 0.1);
-	border-top-right-radius: 10px;
-	border-bottom-right-radius: 10px;
-	overflow-y: auto; /* Only vertical scrolling */
-	overflow-x: hidden; /* Prevents horizontal scrollbar */
-	z-index: 1000;
-	padding-top: 0;
+/* Shared disclosure controls on the home page and in the navigation. */
+:is(#wosnerds-navbar, .tool-home) summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
 }
-.wosnerds-navbar-container::-webkit-scrollbar {
-       width: 8px;
+:is(#wosnerds-navbar, .tool-home) summary::-webkit-details-marker { display: none; }
+:is(#wosnerds-navbar, .tool-home) summary::after {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin: 0 4px 0 8px;
+  border: solid currentColor;
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
 }
-
-.wosnerds-navbar-logo {
-	width: 80%;
-	height: auto;
-	border-bottom: 1px solid #444;
-	padding: 20px;
-	box-sizing: border-box;
-	display: block;
-	margin: 0 auto;
+:is(#wosnerds-navbar, .tool-home) details[open] > summary::after {
+  transform: translateY(-2px) rotate(45deg);
 }
-
-/* Restore navbar link styling */
-.wosnerds-navbar-link {
-	color: #333 !important;
-	margin: 8px 0;
-	padding: 8px 15px;
-	border-radius: 5px;
-	background-color: #f0f0f0;
-	width: 90%;
-	text-align: center;
-	text-decoration: none;
-	display: block;
+:is(#wosnerds-navbar, .tool-home) :is(a, button, summary):focus-visible {
+  outline: 3px solid #609bf8;
+  outline-offset: 1px;
+}
+#navbar-links a[target="_blank"]::after {
+  content: "↗" / "";
+  font-size: 15px;
+  color: var(--wos-muted, #66778d);
+  margin-left: auto;
 }
 
-.wosnerds-navbar-link:hover {
-	background-color: #d0d0d0;
+#wosnerds-navbar-container {
+  position: fixed;
+  inset: 0 auto 0 0;
+  z-index: 40;
+  width: 16rem;
+  display: flex;
+  flex-direction: column;
+  font: 15px/1.35 ui-sans-serif, system-ui, sans-serif;
+  color: var(--wos-text, #1d2b42);
+  background: #fff;
+  border-right: 1px solid var(--wos-line, #e0e5ed);
+}
+.nav-brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--wos-line, #e5e9f1);
+}
+.nav-brand a {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 20px;
+  font-weight: 750;
+  letter-spacing: -.04em;
+  color: inherit;
+  border-radius: 10px;
+}
+.nav-brand img { border-radius: 10px; }
+#navbar-links {
+  padding: 8px 12px 16px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+#navbar-links details + details {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--wos-line, #e5e9f1);
+}
+#navbar-links summary {
+  min-height: 32px;
+  padding: 4px 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--wos-muted, #53627a);
+  border-radius: 6px;
+}
+#navbar-links a {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 6px 10px;
+  min-height: 34px;
+  font-size: 14px;
+  font-weight: 500;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 7px;
+}
+#navbar-links a:not([target])::before {
+  content: "";
+  flex: 0 0 9px;
+  height: 9px;
+  background: var(--tool-color);
+  border-radius: 3px;
+}
+#navbar-links :is(summary, a):hover { background: var(--wos-raised, #f1f4f9); }
+#navbar-links [aria-current="page"] {
+  font-weight: 700;
+  color: var(--wos-link, #3047b2);
+  background: var(--wos-raised, #eaf0ff);
+}
+#mobile-menu-toggle, #mobile-menu-close { display: none; }
+
+/* Keep all default links in view on a short laptop screen. */
+@media (min-width: 768px) and (max-height: 790px) {
+  .nav-brand { padding-block: 10px; }
+  #navbar-links { padding-block: 5px 8px; }
+  #navbar-links details + details { margin-top: 4px; padding-top: 4px; }
+  #navbar-links summary { min-height: 29px; }
+  #navbar-links a { min-height: 32px; }
 }
 
-/* Restore navbar item styling */
-.wosnerds-navbar-item {
-	width: 100%;
-	display: flex;
-	justify-content: center;
+/* The fixed sidebar occupies the first 16rem of the desktop viewport. */
+@media (min-width: 768px) {
+  body > .container.md\:ml-64 { width: calc(100% - 16rem); }
+  #topControls { left: 16rem; right: 320px; }
+  .nav-drawer #mobile-menu-toggle { left: 14px; right: auto; }
+  .nav-drawer ~ #topControls { left: 56px; }
+}
+@media (max-width: 767px) {
+  #topControls { right: calc(52px + env(safe-area-inset-right, 0px)); }
+}
+#topControls > div { max-width: 100%; }
+#topControls .pointer-events-auto > div, #topControls #toolbar-controls {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+@media (min-width: 768px) and (max-width: 1440px) {
+  #topControls .pointer-events-auto > div { gap: 8px; }
+  #topControls .w-px { display: none; }
 }
 
-/* Shift ALL content right to avoid overlap */
-body {
-	margin-left: 260px; /* Push all content over */
-	padding: 20px;
-	box-sizing: border-box;
-	overflow-x: hidden; /* Prevents horizontal scrolling of body */
+.nav-drawer #mobile-menu-toggle, .nav-drawer #mobile-menu-close {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 8px;
+  cursor: pointer;
 }
-
-/* Responsive fix for smaller screens */
-@media (max-width: 768px) {
-	.wosnerds-navbar-container {
-		width: 100%;
-		height: auto;
-		position: relative;
-		border-radius: 0;
-		flex-direction: row;
-		justify-content: space-around;
-	}
-       .wosnerds-navbar-item {
-               display: inline-block;
-               margin: 0 5px;
-       }
-
-       .wosnerds-navbar-logo {
-               width: 100px;
-               height: auto;
-               display: inline-block;
-               margin: 10px;
-
-	body {
-		margin-left: 0;
-		width: 100%;
-	}
+.nav-drawer #mobile-menu-toggle {
+  position: fixed;
+  top: calc(14px + env(safe-area-inset-top, 0px));
+  color: #fff;
+  background: #3453c7;
+  z-index: 110;
+  box-shadow: 0 2px 5px #13213b22;
 }
-
+@media (max-width: 767px) {
+  .nav-drawer #mobile-menu-toggle { right: calc(14px + env(safe-area-inset-right, 0px)); }
+}
+.nav-drawer #mobile-menu-close { background: var(--wos-raised, #edf1f7); }
+.nav-drawer #mobile-menu-overlay:not([hidden]) {
+  position: fixed;
+  inset: 0;
+  z-index: 1001;
+  background: #0c193a80;
+}
+.nav-drawer #wosnerds-navbar-container {
+  display: none;
+  width: min(320px, 100% - 48px);
+  z-index: 1002;
+  padding: env(safe-area-inset-top, 0px) 0 env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+body:has(#mobile-menu-toggle[aria-expanded="true"]) { overflow: hidden; }
+#mobile-menu-toggle[aria-expanded="true"] { visibility: hidden; }
+#mobile-menu-toggle[aria-expanded="true"] ~ #wosnerds-navbar-container { display: flex; }
+.nav-drawer #navbar-links :is(summary, a) { min-height: 44px; }
+.nav-drawer #navbar-links a { font-size: 15px; }
+.nav-drawer .nav-brand { padding: 10px 14px; }
+.nav-drawer .nav-brand a { font-size: 18px; gap: 9px; }
+.nav-drawer .nav-brand img { width: 40px; }

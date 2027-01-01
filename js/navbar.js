@@ -1,238 +1,181 @@
-(function() {
-  // Navigation menu data structure
-  const navMenuData = {
-    tools: [
-      { name: "Rally Tracker", url: "/rallytracker", color: "slate" },
-      { name: "Counter Finder", url: "/counter-finder/", color: "indigo" },
-      { name: "Research Calc", url: "/researchtree", color: "emerald" },
-      { name: "Troop Stats", url: "/troop-stats", color: "amber" },
-      { name: "Calendar", url: "/calendar", color: "indigo" },
-      { name: "SVS History", url: "/svs-history", color: "rose" },
-      { name: "Alliance RSS Calc", url: "/alliancerss", color: "teal" },
-      { name: "Formation Builder", url: "/formationbuilder", color: "zinc" },
-      { name: "Layout Planner", url: "/layout-planner", color: "slate" },
-      { name: "State Planner", url: "/state-planner", color: "slate" },
-      { name: "Videos", url: "/videos", color: "purple" },
-      { name: "WOS Calculator", url: "/calculator", color: "blue" },
-      { name: "Bear Calculator", url: "/bear-calc/", color: "purple" }
-    ],
-    external: [
-      { name: "Google Drive", url: "https://drive.google.com/drive/folders/1rTwI6mXDYvFZHo8MhWQciCcNPprTmfFe?usp=sharing", color: "zinc" },
-      { name: "YouTube", url: "https://www.youtube.com/@WosNerds", color: "zinc" },
-      { name: "Discord", url: "https://discord.gg/dMYY8bcPXp", color: "zinc" },
-      { name: "Github Source Code", url: "https://github.com/wosnerdwarriors", color: "zinc" }
-    ],
-    dataCollection: [
-      { name: "SvS Match Results", url: "https://forms.gle/BBnuL5V8LJ12mB9S7", color: "teal" },
-      { name: "State Age", url: "https://forms.gle/zeZJY8PBRHWsem2u7", color: "teal" }
-    ]
-  };
-
-  // Function to load external HTML
-  function loadHTML(file, callback) {
-    const xhr = new XMLHttpRequest();
-    xhr.onreadystatechange = function() {
-      if (xhr.readyState === 4 && xhr.status === 200) {
-        callback(xhr.responseText);
-      }
-    };
-    xhr.open("GET", file, true);
-    xhr.send();
-  }
-
-  // Inject navbar container at the start of the body
-  const body = document.body;
-  const navbarDiv = document.createElement('div');
-  navbarDiv.id = 'wosnerds-navbar';
-  body.insertBefore(navbarDiv, body.firstChild);
-
-  // Get navbar URL from config
-  async function getNavbarUrl() {
-    const configResponse = await fetch('/config.json');
-    const config = await configResponse.json();
-    return config.dataSources.navbar.url;
-  }
-
-  // Load the navbar content
-  getNavbarUrl().then(navbarUrl => {
-    loadHTML(navbarUrl, function(data) {
-      document.getElementById('wosnerds-navbar').innerHTML = data;
-      
-      // Add close button for mobile
-      addCloseButton();
-      
-      // Generate the dynamic navbar
-      generateNavbar();
-      
-      // Set up mobile menu toggle functionality after navbar is loaded
-      setupMobileMenu();
-    });
-  });
-
-  // Function to generate the navbar items
-  function generateNavbar() {
-    const navbarLinks = document.getElementById('navbar-links');
-    if (!navbarLinks) return;
-    
-    // Add more space between items on mobile
-    if (window.innerWidth < 768) {
-      navbarLinks.classList.replace('space-y-3', 'space-y-4');
+(function () {
+  // The sidebar and homepage share the same group order and destinations.
+  const groups = [
+    {
+      id: 'calculators', title: 'Calculators',
+      links: [
+        { name: 'Counter Finder', url: '/counter-finder/', color: '#4f46e5' },
+        { name: 'Bear Calculator', url: '/bear-calc/', color: '#9333ea' },
+        { name: 'WOS Calculator', url: '/calculator', color: '#2563eb' }
+      ]
+    },
+    {
+      id: 'alliance', title: 'Alliance Tools',
+      links: [
+        { name: 'SVS History', url: '/svs-history', color: '#e11d48' },
+        { name: 'Layout Planner', url: '/layout-planner', color: '#475569' },
+        { name: 'State Planner', url: '/state-planner', color: '#475569' },
+        { name: 'Rally Tracker', url: '/rallytracker', color: '#475569' },
+        { name: 'Alliance RSS Calc', url: '/alliancerss', color: '#0f766e' }
+      ]
+    },
+    {
+      id: 'outdated', title: 'Outdated/WIP', collapsed: true,
+      links: [
+        { name: 'Research Calc', url: '/researchtree', color: '#059669' },
+        { name: 'Troop Stats', url: '/troop-stats', color: '#d97706' },
+        { name: 'Calendar', url: '/calendar', color: '#4f46e5' },
+        { name: 'Formation Builder', url: '/formationbuilder', color: '#52525b' },
+        { name: 'Videos', url: '/videos', color: '#9333ea' }
+      ]
+    },
+    {
+      id: 'external', title: 'External Links', external: true,
+      links: [
+        { name: 'Google Drive', url: 'https://drive.google.com/drive/folders/1rTwI6mXDYvFZHo8MhWQciCcNPprTmfFe?usp=sharing' },
+        { name: 'YouTube', url: 'https://www.youtube.com/@WosNerds' },
+        { name: 'Discord', url: 'https://discord.gg/dMYY8bcPXp' },
+        { name: 'Github Source Code', url: 'https://github.com/wosnerdwarriors' }
+      ]
+    },
+    {
+      id: 'data', title: 'Data Collection', external: true,
+      links: [
+        { name: 'SvS Match Results', url: 'https://forms.gle/BBnuL5V8LJ12mB9S7' },
+        { name: 'State Age', url: 'https://forms.gle/zeZJY8PBRHWsem2u7' }
+      ]
     }
+  ];
 
-    // Generate tools section
-    navMenuData.tools.forEach(item => {
-      const li = createNavItem(item.name, item.url, item.color);
-      navbarLinks.appendChild(li);
-    });
+  const currentPath = location.pathname.replace(/(\/index\.html|\/)$/, '');
+  const directory = document.getElementById('tool-directory');
 
-    // Generate external links section
-    const externalHeader = createSectionHeader("External Links");
-    navbarLinks.appendChild(externalHeader);
-    
-    navMenuData.external.forEach(item => {
-      const li = createNavItem(item.name, item.url, item.color, true);
-      navbarLinks.appendChild(li);
-    });
-
-    // Generate data collection section
-    const dataHeader = createSectionHeader("Data Collection");
-    navbarLinks.appendChild(dataHeader);
-    
-    navMenuData.dataCollection.forEach(item => {
-      const li = createNavItem(item.name, item.url, item.color, true);
-      navbarLinks.appendChild(li);
-    });
+  function element(tag, text) {
+    const node = document.createElement(tag);
+    if (text) node.textContent = text;
+    return node;
   }
 
-  // Helper function to create a navigation item
-  function createNavItem(name, url, color, isExternal = false) {
-    const li = document.createElement('li');
-    li.className = 'flex justify-center';
-    
-    const a = document.createElement('a');
-    a.href = url;
-    
-    // Base classes that don't change
-    const baseClasses = "text-white my-1 py-2 px-4 rounded-lg w-[90%] text-center no-underline block shadow-md";
-    
-    // Color mapping for background
-    const colorClasses = {
-      slate: "bg-slate-600 hover:bg-slate-700",
-      emerald: "bg-emerald-600 hover:bg-emerald-700",
-      amber: "bg-amber-600 hover:bg-amber-700",
-      indigo: "bg-indigo-600 hover:bg-indigo-700",
-      rose: "bg-rose-600 hover:bg-rose-700",
-      teal: "bg-teal-700 hover:bg-teal-800",
-      zinc: "bg-zinc-700 hover:bg-zinc-800",
-      blue: "bg-blue-600 hover:bg-blue-700",
-      purple: "bg-purple-600 hover:bg-purple-700"
-    };
-        
-    // Combine classes safely, with fallback to blue if color not found
-    a.className = `${baseClasses} ${colorClasses[color] || 'bg-blue-500 hover:bg-blue-600'}`;
-    a.textContent = name;
-    
-    if (isExternal) {
-      a.target = '_blank';
-      a.rel = 'noopener noreferrer';
-    }
-    
-    li.appendChild(a);
-    return li;
-  }
+  function renderGroups(container) {
+    const sidebar = container !== directory;
+    // Keep the homepage's full titles, descriptions and links in its HTML.
+    const cards = new Map(Array.from(container.querySelectorAll('a[href]'),
+      link => [link.getAttribute('href'), link]));
+    for (const group of groups) {
+      if (!sidebar && group.external) continue;
+      const section = element('details');
+      section.dataset.group = group.id;
+      const title = element('summary');
+      title.append(element(sidebar ? 'span' : 'h3', group.title));
+      const list = element('ul');
+      let current = false;
 
-  // Create section header
-  function createSectionHeader(title) {
-    const li = document.createElement('li');
-    li.className = 'mt-6 mb-2';
-    
-    const h5 = document.createElement('h5');
-    h5.className = 'text-center font-semibold text-gray-700 bg-gray-200 py-1 rounded';
-    h5.textContent = title;
-    
-    li.appendChild(h5);
-    return li;
-  }
-  
-  // Add close button for mobile view
-  function addCloseButton() {
-    const navbar = document.getElementById('wosnerds-navbar-container');
-    if (!navbar) return;
-    
-    // Create close button
-    const closeButton = document.createElement('button');
-    closeButton.className = 'absolute top-2 right-2 p-1 rounded-full bg-gray-300 text-gray-700 hover:bg-gray-400 md:hidden';
-    closeButton.innerHTML = `
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-      </svg>
-      <span class="sr-only">Close Menu</span>
-    `;
-    
-    // Add click event
-    closeButton.addEventListener('click', closeMobileMenu);
-    
-    // Add to navbar
-    navbar.appendChild(closeButton);
-  }
-
-  // Function to set up mobile menu toggle
-  function setupMobileMenu() {
-    const toggleButton = document.getElementById('mobile-menu-toggle');
-    const navbar = document.getElementById('wosnerds-navbar-container');
-    const overlay = document.getElementById('mobile-menu-overlay');
-
-    if (toggleButton && navbar && overlay) {
-      // Toggle menu when hamburger button is clicked
-      toggleButton.addEventListener('click', function() {
-        toggleMobileMenu();
-      });
-
-      // Close menu when overlay is clicked
-      overlay.addEventListener('click', function() {
-        closeMobileMenu();
-      });
-
-      // Close menu when clicking a link (on mobile only)
-      const navLinks = navbar.querySelectorAll('a');
-      navLinks.forEach(link => {
-        link.addEventListener('click', function() {
-          if (window.innerWidth < 768) { // Only on mobile
-            closeMobileMenu();
+      for (const item of group.links) {
+        const row = element('li');
+        const link = sidebar ? element('a', item.name) : cards.get(item.url);
+        if (!link) continue;
+        if (sidebar) link.href = item.url;
+        if (group.external) {
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+        } else {
+          link.style.setProperty('--tool-color', item.color);
+          if (sidebar && link.pathname.replace(/\/$/, '') === currentPath) {
+            link.setAttribute('aria-current', 'page');
+            current = true;
           }
-        });
-      });
+        }
+        row.append(link);
+        list.append(row);
+      }
+      section.append(title, list);
+      section.open = !group.collapsed;
+      if (sidebar) rememberSection(section, current);
+      container.append(section);
     }
   }
 
-  function toggleMobileMenu() {
-    const navbar = document.getElementById('wosnerds-navbar-container');
-    const overlay = document.getElementById('mobile-menu-overlay');
-    
-    if (navbar.classList.contains('-translate-x-full')) {
-      // Open menu
-      navbar.classList.remove('-translate-x-full');
-      overlay.classList.remove('hidden');
-      document.body.style.overflow = 'hidden'; // Prevent scrolling
-    } else {
-      // Close menu
-      closeMobileMenu();
-    }
+  function rememberSection(section, current) {
+    const key = 'wos.nav.' + section.dataset.group;
+    try {
+      const saved = localStorage.getItem(key);
+      if (saved !== null) section.open = saved === 'open';
+    } catch { /* The menu also works without storage. */ }
+    if (current) section.open = true;
+
+    // Opening the current tool's group must not overwrite a manual preference.
+    let previous = section.open;
+    section.addEventListener('toggle', () => {
+      if (previous === section.open) return;
+      previous = section.open;
+      try {
+        localStorage.setItem(key, section.open ? 'open' : 'closed');
+      } catch { /* Keep this page's selection. */ }
+    });
   }
 
-  function closeMobileMenu() {
-    const navbar = document.getElementById('wosnerds-navbar-container');
-    const overlay = document.getElementById('mobile-menu-overlay');
-    
-    navbar.classList.add('-translate-x-full');
-    overlay.classList.add('hidden');
-    document.body.style.overflow = ''; // Re-enable scrolling
+  function setupMobileMenu(root) {
+    const toggle = root.querySelector('#mobile-menu-toggle');
+    const panel = root.querySelector('nav');
+    const close = root.querySelector('#mobile-menu-close');
+    const overlay = root.querySelector('#mobile-menu-overlay');
+    // Maps also have a right sidebar and need room for the tool controls.
+    const desktop = matchMedia(document.getElementById('mobileNav')
+      ? '(min-width: 1024px)' : '(min-width: 768px)');
+
+    function setOpen(open) {
+      toggle.setAttribute('aria-expanded', String(open));
+      overlay.hidden = !open;
+      if (open) close.focus();
+      else if (!desktop.matches) toggle.focus();
+    }
+
+    toggle.addEventListener('click', () => setOpen(true));
+    close.addEventListener('click', () => setOpen(false));
+    overlay.addEventListener('click', () => setOpen(false));
+    panel.addEventListener('click', event => {
+      if (!overlay.hidden && event.target.closest('a')) setOpen(false);
+    });
+    panel.addEventListener('keydown', event => {
+      if (overlay.hidden) return;
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        setOpen(false);
+      } else if (event.key === 'Tab') {
+        const links = panel.querySelectorAll('a, button, summary');
+        const visible = Array.from(links).filter(link => link.getClientRects().length);
+        const first = visible[0], last = visible[visible.length - 1];
+        if ((event.shiftKey && event.target === first) || (!event.shiftKey && event.target === last)) {
+          event.preventDefault();
+          (event.shiftKey ? last : first).focus();
+        }
+      }
+    });
+    function updateLayout() {
+      root.classList.toggle('nav-drawer', !desktop.matches);
+      if (desktop.matches && !overlay.hidden) setOpen(false);
+    }
+    updateLayout();
+    desktop.addEventListener('change', updateLayout);
   }
 
-  // Handle window resize
-  window.addEventListener('resize', function() {
-    if (window.innerWidth >= 768) {
-      document.body.style.overflow = ''; // Ensure scrolling is enabled on desktop
-    }
-  });
+  async function loadNavbar() {
+    const style = element('link');
+    style.rel = 'stylesheet';
+    style.href = '/css/navbar.css';
+    document.head.append(style);
+    const config = await fetch('/config.json').then(response => response.json());
+    const response = await fetch(config.dataSources.navbar.url);
+    if (!response.ok) throw new Error('Navigation unavailable');
+    const root = element('div');
+    root.id = 'wosnerds-navbar';
+    root.innerHTML = await response.text();
+    renderGroups(root.querySelector('#navbar-links'));
+    setupMobileMenu(root);
+    document.body.prepend(root);
+  }
+
+  // The homepage links work even if the separate navigation request fails.
+  if (directory) renderGroups(directory);
+  loadNavbar().catch(error => console.error('Could not load navigation', error));
 })();

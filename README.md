@@ -6,15 +6,16 @@ This repository contains the WOS Nerds website - a collection of tools and calcu
 
 The website is organized into multiple standalone tools in subfolders:
 
-- `/rallytracker` - Track rallies and coordination
-- `/counter-finder/` - Find a counter march, compare stat upgrades and optimize double rally ratios
-- `/researchtree` - Research calculator and planner
-- `/troop-stats` - Troop statistics viewer
-- `/calendar` - Calendar of events
-- `/svs-history` - SVS History viewer
-- `/alliancerss` - Alliance RSS Calculator
-- `/formationbuilder` - Formation building tool
-- `/layout-planner` - Base layout planner
+| Group | Tools in display order |
+| --- | --- |
+| Calculators | Counter Finder, Bear Calculator, WOS Calculator |
+| Alliance Tools | SVS History, Layout Planner, State Planner, Rally Tracker, Alliance RSS Calc |
+| Outdated/WIP | Research Calc, Troop Stats, Calendar, Formation Builder, Videos |
+
+`js/navbar.js` defines the groups and their order. The homepage groups its
+existing cards by link, so their full titles and descriptions stay in
+`index.html`. The sidebar remembers expanded sections in the browser and
+always opens the current tool's group on entry. Outdated/WIP starts closed.
 
 ## Technology Stack
 
@@ -110,4 +111,5 @@ Contributions are welcome! To add a new tool:
 1. Create a new folder in the root directory
 2. Use the template system to maintain consistent styling
 3. Create your tool using HTML, CSS, and JavaScript
-4. Add your tool to the navigation in `/navbar.html`
+4. Add your tool to a group in `js/navbar.js` and use the same link for its
+   card in `index.html`. Run `npm run test:navigation` to check the links.
