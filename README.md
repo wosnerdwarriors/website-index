@@ -70,7 +70,8 @@ directories available for cached pages.
 
 ### Shared theme
 
-Every page uses the homepage’s floating **Dark mode** button. Keep
+The **Dark mode** button sits at the bottom of the sidebar on every page. It
+floats in the bottom right corner if the sidebar cannot load. Keep
 `/css/darkmode.css` after Tailwind and load `/js/darkmode.js` immediately
 inside `<body>`, as in `template.html`. The script reads the existing
 `darkMode` preference, sets `body.dark` and keeps open tabs in sync.

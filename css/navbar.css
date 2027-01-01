@@ -56,11 +56,26 @@
 .nav-brand img { border-radius: 10px; }
 #navbar-links {
   --card-gap: 6px;
+  margin-bottom: 10px;
   padding: 8px 12px 12px;
   overflow-y: auto;
   overscroll-behavior: contain;
   scrollbar-width: thin;
 }
+#wosnerds-navbar-container #darkModeToggle {
+  flex-shrink: 0;
+  min-height: 36px;
+  margin: auto 12px 12px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--wos-text, #374151);
+  background: var(--wos-raised, #e5e7eb);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color .15s;
+}
+#wosnerds-navbar-container #darkModeToggle:hover { background: var(--wos-line, #d6dae1); }
+.nav-drawer #wosnerds-navbar-container #darkModeToggle { min-height: 44px; font-size: 15px; }
 #navbar-links details + details { margin-top: 8px; }
 #navbar-links ul {
   display: grid;

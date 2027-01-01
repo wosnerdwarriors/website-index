@@ -1,5 +1,6 @@
-/* Keep the original homepage button above the page, clear of phone safe areas. */
-#darkModeToggle {
+/* The sidebar holds the switch. It floats above the page only without the sidebar. */
+body.nav-loading > #darkModeToggle { visibility: hidden; }
+body > #darkModeToggle {
   position: fixed;
   bottom: calc(20px + env(safe-area-inset-bottom, 0px));
   right: calc(20px + env(safe-area-inset-right, 0px));
@@ -17,15 +18,15 @@
   white-space: nowrap;
 }
 #darkModeToggle:focus-visible { outline: 3px solid #609bf8; outline-offset: 2px; }
-html { scroll-padding-bottom: 84px; }
+html:has(> body > #darkModeToggle) { scroll-padding-bottom: 84px; }
 
 /* Both map planners have a fixed bottom navigation bar on phones. */
 @media (max-width: 767px) {
-  body:has(#mobileNav) #darkModeToggle { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
-  body:has(#mobileNav) .mobile-panel { padding-bottom: 72px; }
+  body:has(#mobileNav) > #darkModeToggle { bottom: calc(72px + env(safe-area-inset-bottom, 0px)); }
+  body:has(#mobileNav):has(> #darkModeToggle) .mobile-panel { padding-bottom: 72px; }
 }
 @media (min-width: 768px) {
-  #rightSidebar, #research-info-bar { padding-bottom: 84px; }
+  body:has(> #darkModeToggle) :is(#rightSidebar, #research-info-bar) { padding-bottom: 84px; }
 }
 
 /* Shared palette for the site, native inputs and the Tailwind components. */

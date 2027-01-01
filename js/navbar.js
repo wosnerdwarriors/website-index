@@ -189,9 +189,14 @@
     renderGroups(root.querySelector('#navbar-links'));
     setupMobileMenu(root);
     document.body.prepend(root);
+    const themeSwitch = document.getElementById('darkModeToggle');
+    if (themeSwitch) root.querySelector('nav').append(themeSwitch);
   }
 
   // The homepage links work even if the separate navigation request fails.
   if (directory) renderGroups(directory);
-  loadNavbar().catch(error => console.error('Could not load navigation', error));
+  // Hide the theme switch until it is in the sidebar. It floats if loading fails.
+  document.body.classList.add('nav-loading');
+  loadNavbar().catch(error => console.error('Could not load navigation', error))
+    .finally(() => document.body.classList.remove('nav-loading'));
 })();
