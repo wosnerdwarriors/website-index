@@ -55,7 +55,7 @@ function updateFarms() {
 function updateFarmElement(elementId, farms, remainder) {
 	const element = document.getElementById(elementId);
 	element.textContent = farms;
-	element.style.color = remainder === 0 ? 'green' : 'red';
+	element.style.color = remainder === 0 ? 'var(--wos-positive, green)' : 'var(--wos-negative, red)';
 }
 
 function updateTable(maxBannersPerDay, meatFarms, woodFarms, coalFarms, ironFarms) {

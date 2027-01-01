@@ -67,6 +67,15 @@ cross-origin resource sharing (CORS). Then release the matching website
 configuration with both SHA-256 integrity values. Keep older version
 directories available for cached pages.
 
+### Shared theme
+
+Every page uses the homepage’s floating **Dark mode** button. Keep
+`/css/darkmode.css` after Tailwind and load `/js/darkmode.js` immediately
+inside `<body>`, as in `template.html`. The script reads the existing
+`darkMode` preference, sets `body.dark` and keeps open tabs in sync.
+Canvas controls can listen for `wos:themechange` on `document` to redraw.
+Run `npm run test:theme` when adding a page.
+
 ### Template System
 
 The site uses a template system for consistent layout across all tools:

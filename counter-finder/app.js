@@ -6,14 +6,6 @@ import {simulatorHome, setupLink, bookmarkLink} from "./handoff.js";
 
 const $ = id => document.getElementById(id);
 
-// Keep the site's theme switch in this tool's header.
-const theme = $("darkModeToggle");
-if (theme) {
-  theme.removeAttribute("style");
-  theme.classList.add("text-btn");
-  $("header-tools").append(theme);
-}
-
 function start(worker, catalog, weightsIntegrity) {
   const core = createCounter(catalog);
   const {heroes, generations, label: model} = catalog;

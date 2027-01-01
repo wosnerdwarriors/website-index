@@ -8,9 +8,9 @@
 .select-list {
     max-height: 150px; /* Equivalent to size=5 in height */
     overflow-y: scroll;
-    border: 1px solid #ced4da;
+    border: 1px solid var(--wos-line, #ced4da);
     padding: 15px;
-    background-color: #f8f9fa;
+    background-color: var(--wos-inset, #f8f9fa);
     border-radius: 5px;
 }
 
@@ -53,7 +53,7 @@
 }
 
 .svs-history-table thead th {
-    background: #f3f4f6;
+    background: var(--wos-raised, #f3f4f6);
     position: sticky;
     top: 0;
     z-index: 3;
@@ -70,7 +70,7 @@
 }
 
 .svs-history-table tbody th {
-    background: #ffffff;
+    background: var(--wos-surface, #ffffff);
     z-index: 2;
 }
 
@@ -84,6 +84,8 @@
     background-color: #f8d7da;
     color: #721c24;
 }
+body.dark .highlight-yes { background-color: #12392e; color: var(--wos-positive); }
+body.dark .highlight-no { background-color: #49232c; color: var(--wos-negative); }
 
 /* Graph container */
 .chart-container {

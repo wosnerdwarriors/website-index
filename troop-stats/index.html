@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Troop Stats - WOS Nerds</title>
     <link rel="stylesheet" href="/dist/css/tailwind.css?v=2">
+    <link rel="stylesheet" href="/css/darkmode.css">
     <!-- DataTables CSS for sortable tables -->
     <link rel="stylesheet" href="https://cdn.datatables.net/1.13.1/css/jquery.dataTables.min.css">
     <!-- Chart.js for graphs -->
@@ -69,9 +70,25 @@
         .dataTables_scrollHeadInner table thead th {
             width: auto !important;
         }
+        body.dark .dataTables_wrapper :is(.dataTables_length, .dataTables_filter, .dataTables_info, .dataTables_paginate) {
+            color: var(--wos-muted);
+        }
+        body.dark .dataTables_wrapper :is(input, select) {
+            background: var(--wos-inset);
+            color: var(--wos-text);
+            border-color: var(--wos-line);
+        }
+        body.dark table.dataTable tbody tr { background: var(--wos-surface); }
+        body.dark table.dataTable tbody tr:hover { background: var(--wos-raised); }
+        body.dark .dataTables_wrapper .dataTables_paginate .paginate_button {
+            color: var(--wos-text) !important;
+            border-color: var(--wos-line);
+        }
+        body.dark .dataTables_wrapper .dataTables_paginate .paginate_button.current { background: #1d4ed8; }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
+    <script src="/js/darkmode.js"></script>
     <div id="navbar-container"></div>
 
     <!-- Main Content -->
@@ -384,6 +401,15 @@
             debugLog(document.querySelector('#lancerTable tbody').innerHTML);
             debugLog(document.querySelector('#marksmanTable tbody').innerHTML);
 
+            // Chart labels and grid lines are drawn on a canvas, outside CSS.
+            const lightColors = {text: Chart.defaults.color, line: Chart.defaults.borderColor};
+            function chartColors() {
+                const palette = getComputedStyle(document.body);
+                Chart.defaults.color = palette.getPropertyValue('--wos-muted').trim() || lightColors.text;
+                Chart.defaults.borderColor = palette.getPropertyValue('--wos-line').trim() || lightColors.line;
+            }
+            chartColors();
+
             // Initialize Chart.js for each troop type
             const infantryChart = new Chart(document.getElementById('infantryChart'), { 
                 type: 'line', 
@@ -408,6 +434,11 @@
                     responsive: true,
                     maintainAspectRatio: false
                 }
+            });
+
+            document.addEventListener('wos:themechange', () => {
+                chartColors();
+                for (const chart of [infantryChart, lancerChart, marksmanChart]) chart.update('none');
             });
 
             // Function to update chart for a given troop type

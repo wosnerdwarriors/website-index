@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tundra Simulator</title>
     <link rel="stylesheet" href="/dist/css/tailwind.css?v=2">
+    <link rel="stylesheet" href="/css/darkmode.css">
     <script src="/js/navbar.js" defer></script>
     <style>
         .grid {
@@ -33,6 +34,11 @@
         }
         .tile[data-path] {
             background-color: grey;
+        }
+        body.dark .tile { background-color: #244466; }
+        body.dark .tile[data-path] { background-color: #52525b; }
+        body.dark .tile:is([data-rarity="green"], [data-rarity="blue"], [data-rarity="purple"]) span {
+            color: var(--wos-text);
         }
         .tile[data-xp] {
             background-color: lightblue;
@@ -68,6 +74,7 @@
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
+    <script src="/js/darkmode.js"></script>
     <div id="navbar-container"></div>
     
     <div class="container mx-auto px-4 py-6">

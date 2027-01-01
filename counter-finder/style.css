@@ -46,7 +46,7 @@ body.dark .cf-shell {
 .picker select {width:100%; min-height:inherit; appearance:none; padding:0 30px 0 11px; font-weight:550; outline:none}
 .picker option {background:var(--paper); color:var(--ink)}
 .wrap {width:min(1160px,93%); margin:0 auto}
-:where(.cf-shell) main {padding:28px 0 38px; flex:1}
+:where(.cf-shell) main {padding:28px 0 84px; flex:1}
 .control-row {margin-bottom:18px; gap:14px}
 #close {font-size:25px; line-height:1}
 #reset {min-height:42px}
@@ -672,8 +672,6 @@ body:has(#modal[open]) {overflow:hidden}
   .tools .text-btn {font-size:0; gap:0; min-height:32px}
   .tools .text-btn::before {font-size:12px}
   #help::before {content:"Help"}
-  #darkModeToggle::before {content:"Dark"}
-  #darkModeToggle[aria-pressed=true]::before {content:"Light"}
 }
 @media (max-width:399px) {
   .intro h1 {font-size:4.7vw; letter-spacing:-.055em}
