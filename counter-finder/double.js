@@ -1,5 +1,5 @@
-export function createDoubleUI({core, catalog, options, names, mixBar, fmt, percent, troopLines,
-                         matchup, render, refresh, copy, show, marchLabel}) {
+export function createDoubleUI({core, options, names, mixBar, fmt, percent, troopLines,
+                         matchup, render, refresh, copy, marchLabel}) {
   const $ = id => document.getElementById(id);
   const scope = [["both", "Both rallies"], ["mine", "First rally"], ["second", "Second rally"]];
   const conditions = [[-1, "Mix · 0–4"], ...Array.from({length:6}, (_, i) =>
@@ -134,19 +134,5 @@ export function createDoubleUI({core, catalog, options, names, mixBar, fmt, perc
     }
     copy(lines.join("\n"), s.defending ? "Garrison setup copied" : "Double rally setup copied");
   };
-  function help() {
-    show("Double rally", `<h3>Set three marches</h3>
-      <p>The example uses two Middle rallies against an Upper garrison. Choose Use single matchup to copy the attacking march twice and keep its opponent. Select First rally or Second rally to edit each independently. Swap order exchanges the entire marches.</p>
-      <p>Each march has its own widget levels. Both rallies use rally skills and the garrison uses defensive skills in both views. Base excludes lead bonuses. Permanent includes command and permanent widget stats. Battle includes the active skills as well. Choose Battle to paste report values once the leads and levels are set.</p>
-      <h3>Choose a reinforcement scenario</h3>
-      <p>The estimate uses two attacks on the same garrison. One successful attack captures it. The garrison has to hold both. The member count includes the lead. The model splits each troop quality evenly among members, with small supplemental stacks assigned to the lead. Reinforcements can only replace losses.</p>
-      <p>Mix uses 5%, 25%, 40%, 25% and 5% for zero through four arrivals. Five is a separate stress test. You choose the timing scenario.</p>
-      <h3>Optimize a garrison</h3>
-      <p>Set Double rally frequency to the share of attacks you expect to come in pairs. At 0% only the first rally counts. At 100% the garrison must hold both. At 25% the expected hold rate gives 75% weight to singles and 25% to doubles. Reinforcements affect only doubles.</p>
-      <p>Choose Compare ratios to score each split for both scenarios. Move the slider to update the ranking. Check both hold rates before choosing a ratio.</p>
-      <h3>Compare ratios</h3>
-      <p>Rally compares a shared split or changes one attack. Garrison changes only its own split. The search samples 30–77% infantry with narrow and balanced lancer and marksman shares. Small estimated gains are uncertain.</p>
-      <p>${catalog.label} estimates both single and double rallies on this device. This tab has separate edits. Copy setup saves all three marches to your clipboard. Reloading clears all edits.</p>`);
-  }
-  return {render:configure, pending, display, help};
+  return {render:configure, pending, display};
 }

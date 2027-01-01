@@ -258,6 +258,12 @@ body:has(#modal[open]) {overflow:hidden}
 .model-rates dt {color:var(--sub); font-size:13px}
 .model-rates dd {font-size:23px; font-weight:680; letter-spacing:-.6px}
 .model-rates div:first-child dd {color:var(--blue)}
+.training-counts {grid-template-columns:repeat(2,1fr)}
+.self-play {margin-top:8px}
+.generation-share {display:flex; flex-wrap:wrap; gap:5px 16px; margin-bottom:16px; font-size:13px}
+.generation-share div {display:flex; gap:8px; color:var(--sub)}
+.generation-share dt {min-width:4.6em}
+.generation-share dd {color:var(--ink); font-weight:600}
 .model-errors {width:100%; margin:8px 0 12px; text-align:right}
 .model-errors :is(th,td) {padding:7px 5px; border-bottom:1px solid var(--thin)}
 .model-errors th {font-weight:550}

@@ -218,26 +218,9 @@ export function createAdvisor({core, unit, attributes, names, dot, qualityLabel,
     verify(mine, change);
   };
 
-  function help() {
-    show("Reading the stat advisor", `<h3>One change at a time</h3>
-      <p>The advisor uses the march you entered. It holds heroes, joiners, troop numbers and all other stats fixed. Choose Use on a suggested counter to study that march.</p>
-      <p>Upgrades add to Base. Battle shows the effective value after command and widget bonuses. The advisor applies active widget multipliers to each upgrade.</p>
-      <h3>Fixed stat increase</h3>
-      <p>+50% takes a base stat from 1,000% to 1,050%. A 30% widget bonus makes that a 65-point increase in Battle. A change from 50% to 52% win chance is a gain of two percentage points.</p>
-      <h3>+1 win-rate point</h3>
-      <p>For a 50% starting chance, the target is 51%. The model checks increasing amounts up to your limit, then narrows the first crossing it finds to 0.1 stat points. A 2.5× result takes two and a half times as many stat points as the top estimate.</p>
-      <p>The model can miss a narrow peak. It can also overestimate the effect of large increases or upgrades for a class with very few troops. The dotted underline flags increases above +100% for extra review.</p>
-      <p>“Not reached” means the search found no crossing within the range. A class with zero troops has no effect. Base percentages stop at 10,000. Near 100% a full extra point may be impossible.</p>
-      <h3>This opponent and the generation</h3>
-      <p>The first column uses the exact opponent. The second uses the same fixed set of opposing marches for every increase. The target there is a one-point gain in <b>average</b> win chance.</p>
-      <p>Similar strength matches your troop count, quality, mix and widget levels by class. It varies lineups, ratios and builds around your base stat levels. With All stat bands, each of the four bands has equal weight. Each includes balanced, lancer and marksman builds. The sample respects the selected season’s unlocks.</p>
-      <p>These are synthetic comparisons. They do not measure how common each opponent is. The bars compare efficiency within each column. Longer is better in both modes. Close rankings can reverse in simulation. Check material costs and actual upgrade bundles separately.</p>`);
-  }
-  $("advisor-help").onclick = help;
-
   return {
     get active() { return active; },
-    options, pending, display, help,
+    options, pending, display,
     clear() { result = null; $("advice-results").hidden = true; $("advice-status").textContent = ""; }
   };
 }

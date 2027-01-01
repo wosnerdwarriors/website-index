@@ -9,12 +9,12 @@ const $ = id => document.getElementById(id);
 function start(worker, catalog, weightsIntegrity) {
   const core = createCounter(catalog);
   const {heroes, generations, label: model} = catalog;
-  $("status").onclick = () => {
-    const report = $("model-results");
-    const content = report.dataset.weights === weightsIntegrity ? report.innerHTML :
-      "<p>Performance results are unavailable for this checkpoint.</p>";
-    show(model + " · #" + catalog.checkpoint, content);
-  };
+  function modelDetails(id) {
+    const section = $(id);
+    return section.dataset.weights === weightsIntegrity ? section.innerHTML : "";
+  }
+  $("status").onclick = () => show(model + " · #" + catalog.checkpoint,
+    modelDetails("model-results") || "<p>Performance results are unavailable for this checkpoint.</p>");
   const unit = ["Infantry", "Lancer", "Marksman"];
   const bands = ["Lower", "Middle", "Upper", "High"];
   const builds = ["Balanced", "Marksman", "Lancer"];
@@ -787,28 +787,15 @@ function start(worker, catalog, weightsIntegrity) {
     };
   }
 
-  const sequence = createDoubleUI({core, catalog, options, names, mixBar, fmt, percent, troopLines,
-    matchup: () => state, render, refresh, copy, show, marchLabel});
+  const sequence = createDoubleUI({core, options, names, mixBar, fmt, percent, troopLines,
+    matchup: () => state, render, refresh, copy, marchLabel});
   const advisor = createAdvisor({core, unit, attributes, names, dot, qualityLabel, show,
     matchup: () => state, refresh, verify, changeTool});
-  $("help").onclick = () => state.second ? sequence.help() : advisor.active ? advisor.help() : show("How it works", `
-    <h3>Set both marches</h3>
-    <p>Each generation opens an editable example. Choose Solo for two individual marches without joiners or active widget skills. Rally and Garrison use four joiners per side. Set widget levels and T12 skills under Skills.</p>
-    <h3>Troop mix</h3>
-    <p>Enter a troop count and ratio in 0.1% steps for each quality, or enter exact counts by class. The main card shows rounded percentages. Changing the ratio scales the mix within each class. A new class uses the overall mix. Choosing one tier on the main card replaces the mix.</p>
-    <h3>Set stats for each side</h3>
-    <p>Choose a stat band and build for a starting point. Lower, Middle and Upper use estimated player profiles for this generation. High is a synthetic high-investment example. Early generations are less certain.</p>
-    <p><b>Base</b> excludes hero bonuses. <b>Permanent</b> adds lead command and permanent widget stats. <b>Battle</b> also applies the active rally or garrison skills to all three classes. Skills on the same stat add together before multiplying the stat including its starting 100%.</p>
-    <p>For a report, set the role, heroes and levels first. Select Battle and paste all 12 percentages into any cell. Use infantry, lancer and marksman rows with attack, defense, lethality and health in each. The editor removes the known bonuses to estimate Base. Other report buffs stay in that estimate.</p>
-    <p>Switching views keeps the same matchup. A change to a lead, role or widget keeps Base and recalculates Battle. Each march remembers a level per hero. Use Skills to set levels for other leads before searching. Choose Custom to restore your last manual entry.</p>
-    <h3>Find a counter</h3>
-    <p>${model} estimates your win chance against the opposing march. Choose what can change and limit the available heroes. When changing leads, the search keeps one current-generation lead if available. It samples combinations and refines the strongest ones. Ratio-only search checks all whole percentages and narrow lancer splits.</p>
-    <h3>Check the result</h3>
-    <p>The list shows up to six alternatives within ${counterWindowPoints} percentage points of the best estimate. The search includes your current march. When two suggestions use the same heroes, at least one troop share differs by 3 points or more. Gains compare each option with your current march. Choose Verify to check a close call in a simulator.</p>
-    <h3>What is included</h3>
-    <p>${model} checkpoint ${catalog.checkpoint} covers solo and rally combat, Gen 1–${generations.length}. Each lead has max command, three level-5 expedition skills and its own widget level. The four joiners contribute level-5 skills only. Equivalent joiners receive the same score. Your selected names stay in the setup and export.</p>
-    <p>The model loads once and scores on your device. The page never uploads your march inputs for scoring. Reloading clears your edits. Opening an external setup link shares the selected matchup with that page.</p>
-    <p class="caption">WOS Nerds is a community project. The estimates can differ from actual battles.</p>`);
+  $("help").onclick = () => {
+    const guide = state.second ? "double-guide" : advisor.active ? "advisor-guide" : "finder-guide";
+    show("How it works", modelDetails("model-guide") + $(guide).innerHTML);
+  };
+  $("advisor-help").onclick = () => show("Reading the stat advisor", $("advisor-guide").innerHTML);
   render();
   connect();
 }

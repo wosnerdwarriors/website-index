@@ -21,8 +21,10 @@ assert.equal(catalog.label, "V12.1.SP");
 assert.equal(catalog.checkpoint, 62);
 assert.equal(catalog.generations.length, 19);
 const page = (await read("../index.html")).toString();
-assert.equal(page.match(/id="model-results" data-weights="([^"]+)"/)?.[1], model.weightsIntegrity,
-  "Review the model performance dialog when replacing the weights");
+for (const id of ["model-guide", "model-results"]) {
+  const weights = page.match(new RegExp(`id="${id}" data-weights="([^"]+)"`))?.[1];
+  assert.equal(weights, model.weightsIntegrity, `Review ${id} when replacing the weights`);
+}
 const core = createCounter(catalog);
 const wasm = await read("../scorer.wasm");
 const weights = await asset("weights.f32", model.weightsIntegrity);
