@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://data.wosnerds.com; img-src 'self'; base-uri 'none'; form-action 'none'">
+  <title>Counter Finder · WOS Nerds</title>
+  <meta name="description" content="Compare Whiteout Survival marches, check stat upgrades and find troop ratios for single and double rallies. All scoring runs in your browser.">
+  <link rel="stylesheet" href="/dist/css/tailwind.css?v=2">
+  <link rel="stylesheet" href="/css/darkmode.css">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body class="bg-gray-50">
+  <div class="md:ml-64 cf-shell">
+    <div id="loading" class="wrap" role="status">
+      <h1>Counter Finder</h1>
+      <p id="loading-message">Loading the model…</p>
+      <button id="retry" type="button" class="secondary" hidden>Try again</button>
+      <noscript>Enable JavaScript to run Counter Finder.</noscript>
+    </div>
+    <main id="workspace" class="wrap" hidden>
+      <header class="intro">
+        <h1 id="page-title">Counter Finder</h1>
+        <div class="tools" id="header-tools">
+          <button type="button" class="status" id="status" aria-haspopup="dialog" title="View model performance"></button>
+          <button id="help" class="text-btn" type="button" aria-label="How it works">How it works</button>
+        </div>
+        <p id="subtitle" hidden></p>
+      </header>
+      <div class="control-row">
+        <nav class="tabs" role="tablist" aria-label="March tools">
+          <button type="button" id="finder-tab" role="tab" aria-selected="true" aria-controls="finder">
+            Counter Finder</button>
+          <button type="button" id="advisor-tab" role="tab" aria-selected="false" aria-controls="advisor" tabindex="-1">
+            Stat Advisor</button>
+          <button type="button" id="double-tab" role="tab" aria-selected="false" aria-controls="double" tabindex="-1">
+            Double Rally</button>
+        </nav>
+        <div class="toolbar">
+          <div class="switch" role="group" aria-label="Your role">
+            <button type="button" id="solo" aria-pressed="true">Solo</button>
+            <button type="button" id="attack" aria-pressed="false">Rally</button>
+            <button type="button" id="defend" aria-pressed="false">Garrison</button>
+          </div>
+          <label class="picker generation">
+            <select id="generation" aria-label="Generation"></select>
+          </label>
+          <button type="button" class="secondary" id="reset" title="Reset this generation" aria-label="Reset this generation">Reset</button>
+        </div>
+      </div>
+      <div class="card matchup-summary" id="matchup-summary" hidden>
+        <div id="brief-mine"></div><div id="brief-other"></div>
+        <button type="button" class="secondary" id="edit-matchup" aria-controls="matchup" aria-expanded="false">
+          <span>Edit matchup</span></button>
+      </div>
+      <div id="double" role="tabpanel" aria-labelledby="double-tab" hidden>
+        <section class="card sequence-card" aria-label="Double rally forecast">
+          <div class="sequence-forecast">
+            <div class="sequence-score" role="status"><span id="sequence-label"></span><strong id="sequence-p">—</strong></div>
+            <div id="hold-rates" hidden>
+              <div>Single hold<b id="single-hold">—</b></div>
+              <div>Double hold<b id="double-hold">—</b></div>
+            </div>
+            <div><h3 id="levels-title">Reinforcing marches between hits</h3><div id="sequence-levels"></div></div>
+          </div>
+          <div class="sequence-fields">
+            <div class="field"><label for="members">Garrison members</label>
+              <label class="picker"><select id="members"></select></label></div>
+            <div class="field"><label for="arrivals">Reinforcements</label>
+              <label class="picker"><select id="arrivals"></select></label></div>
+            <div class="field" id="rally-target"><label for="sequence-target">Change ratio for</label>
+              <label class="picker"><select id="sequence-target"></select></label></div>
+            <div id="garrison-mix" class="field" hidden>
+              <div class="line"><label for="double-share">Double rally frequency</label>
+                <output for="double-share" id="double-share-value">50%</output></div>
+              <input id="double-share" type="range" min="0" max="100" step="1" value="50" aria-describedby="mix-caption">
+              <div class="line" aria-hidden="true"><span>All single</span><span>All double</span></div>
+            </div>
+            <button type="button" id="compare-ratios" class="primary" disabled>Compare ratios</button>
+          </div>
+          <p id="mix-caption" class="caption" hidden></p>
+          <p id="sequence-note" class="caption"></p>
+          <section id="sequence-results" hidden aria-live="polite"></section>
+        </section>
+        <div id="sequence-alerts"></div>
+        <div id="sequence-tools">
+          <div id="rallies" role="group" aria-label="Select rally to edit">
+            <button type="button" id="first-march" aria-controls="mine"></button>
+            <button type="button" id="second-march" aria-controls="second"></button>
+          </div>
+          <button type="button" class="secondary" id="reverse">Swap order</button>
+          <button type="button" class="secondary" id="load-single">Use single matchup</button>
+          <button type="button" class="secondary" id="copy-sequence" disabled>Copy setup</button>
+        </div>
+      </div>
+      <div id="finder" role="tabpanel" aria-labelledby="finder-tab">
+        <div class="action-bar">
+          <div class="forecast">
+            <span id="current" aria-live="polite">—</span>
+            <div><span id="forecast-label">Current win chance</span><button type="button" class="text-btn" id="base-details" disabled>View matchup</button></div>
+          </div>
+          <div class="changes">
+            <div class="line"><strong>Allow changes to</strong><button class="text-btn" id="roster" type="button"><span>Available heroes</span></button></div>
+            <div class="check-list">
+              <label><input id="vary-leads" type="checkbox" checked>Leads</label>
+              <label hidden><input id="vary-joiners" type="checkbox">Joiners</label>
+              <label><input id="vary-ratio" type="checkbox" checked>Ratio</label>
+            </div>
+          </div>
+          <button id="search" class="primary" aria-controls="results" type="button" disabled><span>Find counters</span></button>
+        </div>
+      </div>
+      <div class="matchup" id="matchup">
+        <section id="mine" aria-labelledby="mine-title" class="card side mine"></section>
+        <section id="second" aria-labelledby="second-title" class="card side mine" hidden></section>
+        <section id="other" aria-labelledby="other-title" class="card side other"></section>
+      </div>
+      <div id="single-alerts">
+        <p id="warning" class="notice" hidden></p>
+        <p id="error" class="notice" role="alert" hidden></p>
+      </div>
+      <section id="results" tabindex="-1" aria-labelledby="results-title" hidden>
+        <div class="line results-heading">
+          <h2 id="results-title">Suggested counters</h2>
+          <span id="timing" role="status"></span>
+        </div>
+        <p class="notice" id="decision" hidden></p>
+        <div class="card" id="ranking"></div>
+      </section>
+      <section id="advisor" role="tabpanel" aria-labelledby="advisor-tab" hidden>
+        <div class="advisor-options">
+          <div class="field"><span>Comparison</span>
+            <div class="switch" role="group" aria-label="Comparison mode">
+              <button type="button" id="fixed-mode" aria-pressed="false">Fixed stat increase</button>
+              <button type="button" id="target-mode" aria-pressed="true">+1 win-rate point</button>
+            </div>
+          </div>
+          <div class="field" id="fixed-options" hidden><span>Base increase</span>
+            <div class="switch" role="group" aria-label="Stat increase">
+              <button type="button" data-amount="10" aria-pressed="false">+10%</button>
+              <button type="button" data-amount="25" aria-pressed="false">+25%</button>
+              <button type="button" data-amount="50" aria-pressed="true">+50%</button>
+            </div>
+          </div>
+          <div class="field" id="target-options"><label for="stat-limit">Base increase up to</label>
+            <div class="picker"><select id="stat-limit">
+              <option value="100">+100%</option><option value="500" selected>+500%</option>
+              <option value="1000">+1,000%</option>
+            </select></div>
+          </div>
+          <div class="field"><label for="panel-band">Generation opponents</label>
+            <div class="picker"><select id="panel-band">
+              <option value="-2">Similar strength</option><option value="-1">All stat bands</option>
+              <option value="0">Lower band</option><option value="1">Middle band</option>
+              <option value="2">Upper band</option><option value="3">High band</option>
+            </select></div>
+          </div>
+          <button class="text-btn" type="button" id="advisor-help">How to read this</button>
+        </div>
+        <p class="caption" id="advice-status" role="status"></p>
+        <div id="advice-results" hidden>
+          <div class="advice-highlights" id="highlights" aria-live="polite"></div>
+          <div class="line results-heading">
+            <h2 id="advice-title">Stat comparison</h2>
+            <button type="button" class="text-btn" id="verify-base">View original matchup</button>
+          </div>
+          <div class="card advice-card">
+            <div class="advice-header">
+              <p id="advice-note"></p>
+              <div class="switch" role="group" aria-label="Rank stats by">
+                <button type="button" id="rank-exact" aria-pressed="true">This opponent</button>
+                <button type="button" id="rank-panel" aria-pressed="false">Generation</button>
+              </div>
+            </div>
+            <div id="advice-rows" role="table" aria-labelledby="advice-title" aria-describedby="advice-note"></div>
+          </div>
+          <p class="caption" id="advice-caption"></p>
+        </div>
+      </section>
+    </main>
+    <template id="model-results" data-weights="sha256-QvN8g+ZEvVfu7/6KXDWuipVDHCGeJ/ExwFrCf/uZDzI=">
+      <h3>Simulated success rate</h3>
+      <dl class="model-rates">
+        <div><dt>Overall</dt><dd>63.2%</dd></div>
+        <div><dt>Rally wins</dt><dd>57.0%</dd></div>
+        <div><dt>Garrison holds</dt><dd>69.4%</dd></div>
+      </dl>
+      <p>We tested the top choice in 2,128 matchups across 304 synthetic account pairs in Gen 1–19. We ran 1,024 simulations per choice, with equal numbers of rally and garrison matchups.</p>
+      <h3>Forecast error</h3>
+      <table class="model-errors" aria-label="Absolute forecast error in percentage points">
+        <thead><tr><th scope="col">Test</th><th scope="col">Mean</th><th scope="col">P95</th><th scope="col">P99</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Top counters</th><td>1.82</td><td>6.16</td><td>11.58</td></tr>
+          <tr><th scope="row">Single battles</th><td>1.77</td><td>7.50</td><td>15.14</td></tr>
+          <tr><th scope="row">Close singles</th><td>4.40</td><td>13.72</td><td>20.56</td></tr>
+          <tr><th scope="row">Double rallies</th><td>0.89</td><td>4.84</td><td>9.13</td></tr>
+        </tbody>
+      </table>
+      <p>Errors are in percentage points. For example, 95% of top counters were within 6.16 points of the simulated result. P99 covers 99% of cases.</p>
+      <p class="caption">A separate test covered 9,728 single battles and 6,400 double rallies. The 773 close singles had simulated win rates of 40–60%.</p>
+    </template>
+    <dialog id="modal" aria-labelledby="dialog-title">
+      <div class="modal-head line">
+        <h2 id="dialog-title"></h2>
+        <button class="quiet icon" aria-label="Close dialog" id="close" type="button">×</button>
+      </div>
+      <div id="body"></div>
+      <div id="actions"></div>
+    </dialog>
+    <div id="toast" role="status" hidden></div>
+
+  </div>
+  <script src="/js/navbar.js"></script>
+  <script src="/js/darkmode.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

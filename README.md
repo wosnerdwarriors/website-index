@@ -7,6 +7,7 @@ This repository contains the WOS Nerds website - a collection of tools and calcu
 The website is organized into multiple standalone tools in subfolders:
 
 - `/rallytracker` - Track rallies and coordination
+- `/counter-finder/` - Find a counter march, compare stat upgrades and optimize double rally ratios
 - `/researchtree` - Research calculator and planner
 - `/troop-stats` - Troop statistics viewer
 - `/calendar` - Calendar of events
@@ -38,6 +39,33 @@ The website is designed to be fully responsive and mobile-friendly with:
 2. Install dependencies: `npm install`
 3. Build the CSS: `npm run build:css`
 4. For development with live CSS updates: `npm run watch:css`
+
+### Counter Finder preview
+
+Use Node.js 22 or later. Check out `wos-data` next to `website-index`, then
+run these commands from `website-index`.
+
+```sh
+npm run test:counter-finder
+npm run preview:counter-finder
+```
+
+Open [Counter Finder](http://127.0.0.1:8751/counter-finder/). The preview
+serves the tracked website pages on port 8751 and only the selected local
+model files on port 8752. Both bind to the loopback interface. Other tools
+keep their own data sources. Stop with Ctrl+C.
+
+The browser worker loads the versioned catalog and weights from the
+`counterFinder` entry in `config.json` and checks their integrity before
+scoring. The WebAssembly scorer is part of the site. March edits, searches
+and stat comparisons stay in the browser. The optional WOS Sim link shares
+the selected setup with that site only when opened.
+
+For a release, make both files available on `data.wosnerds.com` first.
+Verify that `https://wosnerds.com` can fetch them without credentials using
+cross-origin resource sharing (CORS). Then release the matching website
+configuration with both SHA-256 integrity values. Keep older version
+directories available for cached pages.
 
 ### Template System
 

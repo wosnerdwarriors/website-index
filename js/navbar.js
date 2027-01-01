@@ -3,6 +3,7 @@
   const navMenuData = {
     tools: [
       { name: "Rally Tracker", url: "/rallytracker", color: "slate" },
+      { name: "Counter Finder", url: "/counter-finder/", color: "indigo" },
       { name: "Research Calc", url: "/researchtree", color: "emerald" },
       { name: "Troop Stats", url: "/troop-stats", color: "amber" },
       { name: "Calendar", url: "/calendar", color: "indigo" },
