@@ -120,6 +120,11 @@
     // Maps also have a right sidebar and need room for the tool controls.
     const desktop = matchMedia(document.getElementById('mobileNav')
       ? '(min-width: 1024px)' : '(min-width: 768px)');
+    const key = 'wos.nav.collapsed';
+    let collapsed = false;
+    try {
+      collapsed = localStorage.getItem(key) === 'on';
+    } catch { /* The sidebar starts expanded without storage. */ }
 
     function setOpen(open) {
       toggle.setAttribute('aria-expanded', String(open));
@@ -128,8 +133,20 @@
       else if (!desktop.matches) toggle.focus();
     }
 
-    toggle.addEventListener('click', () => setOpen(true));
-    close.addEventListener('click', () => setOpen(false));
+    // Desktop collapses the sidebar and remembers it. Mobile opens a drawer.
+    function setCollapsed(value) {
+      collapsed = value;
+      // Animate clicks only, not the restored state on page load.
+      document.body.classList.add('nav-animate');
+      updateLayout();
+      (collapsed ? toggle : close).focus();
+      try {
+        localStorage.setItem(key, collapsed ? 'on' : 'off');
+      } catch { /* Keep this page's selection. */ }
+    }
+
+    toggle.addEventListener('click', () => desktop.matches ? setCollapsed(false) : setOpen(true));
+    close.addEventListener('click', () => desktop.matches ? setCollapsed(true) : setOpen(false));
     overlay.addEventListener('click', () => setOpen(false));
     panel.addEventListener('click', event => {
       if (!overlay.hidden && event.target.closest('a')) setOpen(false);
@@ -151,6 +168,7 @@
     });
     function updateLayout() {
       root.classList.toggle('nav-drawer', !desktop.matches);
+      document.body.classList.toggle('nav-collapsed', desktop.matches && collapsed);
       if (desktop.matches && !overlay.hidden) setOpen(false);
     }
     updateLayout();
