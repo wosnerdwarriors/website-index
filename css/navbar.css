@@ -108,8 +108,8 @@
   background-color: color-mix(in srgb, var(--tool-color) 85%, black);
 }
 #navbar-links [aria-current="page"] {
-  font-weight: 700;
-  box-shadow: 0 0 0 2px var(--wos-inset, #fff), 0 0 0 3px var(--wos-text, var(--tool-color));
+  outline: 1px solid var(--wos-text, var(--tool-color));
+  outline-offset: 2px;
 }
 #mobile-menu-toggle, #mobile-menu-close { display: none; }
 

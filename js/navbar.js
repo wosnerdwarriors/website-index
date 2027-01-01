@@ -1,32 +1,32 @@
 (function () {
-  // The sidebar and homepage share the same group order and destinations.
+  // The sidebar and homepage share group colors, order and destinations.
   const groups = [
     {
-      id: 'calculators', title: 'Calculators',
+      id: 'calculators', title: 'Calculators', color: '#4f46e5',
       links: [
-        { name: 'Counter Finder', url: '/counter-finder/', color: '#4f46e5' },
-        { name: 'Bear Calculator', url: '/bear-calc/', color: '#9333ea' },
-        { name: 'WOS Calculator', url: '/calculator', color: '#2563eb' }
+        { name: 'Counter Finder', url: '/counter-finder/' },
+        { name: 'Bear Calculator', url: '/bear-calc/' },
+        { name: 'WOS Calculator', url: '/calculator' }
       ]
     },
     {
-      id: 'alliance', title: 'Alliance Tools',
+      id: 'alliance', title: 'Alliance Tools', color: '#0369a1',
       links: [
-        { name: 'SVS History', url: '/svs-history', color: '#e11d48' },
-        { name: 'Layout Planner', url: '/layout-planner', color: '#475569' },
-        { name: 'State Planner', url: '/state-planner', color: '#475569' },
-        { name: 'Rally Tracker', url: '/rallytracker', color: '#475569' },
-        { name: 'Alliance RSS Calc', url: '/alliancerss', color: '#0f766e' }
+        { name: 'SVS History', url: '/svs-history' },
+        { name: 'Layout Planner', url: '/layout-planner' },
+        { name: 'State Planner', url: '/state-planner' },
+        { name: 'Rally Tracker', url: '/rallytracker' },
+        { name: 'Alliance RSS Calc', url: '/alliancerss' }
       ]
     },
     {
-      id: 'outdated', title: 'Outdated/WIP', collapsed: true,
+      id: 'outdated', title: 'Outdated/WIP', collapsed: true, color: '#b45309',
       links: [
-        { name: 'Research Calc', url: '/researchtree', color: '#059669' },
-        { name: 'Troop Stats', url: '/troop-stats', color: '#d97706' },
-        { name: 'Calendar', url: '/calendar', color: '#4f46e5' },
-        { name: 'Formation Builder', url: '/formationbuilder', color: '#3f3f46' },
-        { name: 'Videos', url: '/videos', color: '#9333ea' }
+        { name: 'Research Calc', url: '/researchtree' },
+        { name: 'Troop Stats', url: '/troop-stats' },
+        { name: 'Calendar', url: '/calendar' },
+        { name: 'Formation Builder', url: '/formationbuilder' },
+        { name: 'Videos', url: '/videos' }
       ]
     },
     {
@@ -65,6 +65,7 @@
       if (!sidebar && group.external) continue;
       const section = element('details');
       section.dataset.group = group.id;
+      section.style.setProperty('--tool-color', group.color);
       const title = element('summary');
       title.append(element(sidebar ? 'span' : 'h3', group.title));
       const list = element('ul');
@@ -75,7 +76,6 @@
         const link = sidebar ? element('a', item.name) : cards.get(item.url);
         if (!link) continue;
         if (sidebar) link.href = item.url;
-        link.style.setProperty('--tool-color', item.color || group.color);
         if (group.external) {
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
