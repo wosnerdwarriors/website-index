@@ -25,12 +25,12 @@
         { name: 'Research Calc', url: '/researchtree', color: '#059669' },
         { name: 'Troop Stats', url: '/troop-stats', color: '#d97706' },
         { name: 'Calendar', url: '/calendar', color: '#4f46e5' },
-        { name: 'Formation Builder', url: '/formationbuilder', color: '#52525b' },
+        { name: 'Formation Builder', url: '/formationbuilder', color: '#3f3f46' },
         { name: 'Videos', url: '/videos', color: '#9333ea' }
       ]
     },
     {
-      id: 'external', title: 'External Links', external: true,
+      id: 'external', title: 'External Links', external: true, color: '#3f3f46',
       links: [
         { name: 'Google Drive', url: 'https://drive.google.com/drive/folders/1rTwI6mXDYvFZHo8MhWQciCcNPprTmfFe?usp=sharing' },
         { name: 'YouTube', url: 'https://www.youtube.com/@WosNerds' },
@@ -39,7 +39,7 @@
       ]
     },
     {
-      id: 'data', title: 'Data Collection', external: true,
+      id: 'data', title: 'Data Collection', external: true, color: '#0f766e',
       links: [
         { name: 'SvS Match Results', url: 'https://forms.gle/BBnuL5V8LJ12mB9S7' },
         { name: 'State Age', url: 'https://forms.gle/zeZJY8PBRHWsem2u7' }
@@ -75,15 +75,13 @@
         const link = sidebar ? element('a', item.name) : cards.get(item.url);
         if (!link) continue;
         if (sidebar) link.href = item.url;
+        link.style.setProperty('--tool-color', item.color || group.color);
         if (group.external) {
           link.target = '_blank';
           link.rel = 'noopener noreferrer';
-        } else {
-          link.style.setProperty('--tool-color', item.color);
-          if (sidebar && link.pathname.replace(/\/$/, '') === currentPath) {
-            link.setAttribute('aria-current', 'page');
-            current = true;
-          }
+        } else if (sidebar && link.pathname.replace(/\/$/, '') === currentPath) {
+          link.setAttribute('aria-current', 'page');
+          current = true;
         }
         row.append(link);
         list.append(row);
