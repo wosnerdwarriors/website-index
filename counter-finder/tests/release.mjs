@@ -1,8 +1,26 @@
 import assert from "node:assert/strict";
 import {createHash} from "node:crypto";
 import {readFile} from "node:fs/promises";
+import {ServerResponse} from "node:http";
 import {createCounter} from "../counter.js";
 import {setupLink} from "../handoff.js";
+import {serveSite, serveData} from "../preview.mjs";
+
+// Check the actual preview handlers without binding either preview port.
+async function checkRoute(handler, host, url, status, location) {
+  const req = {method: "GET", headers: {host}, url};
+  const res = new ServerResponse(req);
+  await handler(req, res);
+  assert.equal(res.statusCode, status, url);
+  assert.equal(res.getHeader("Location"), location, url);
+}
+const siteHost = "127.0.0.1:8751";
+await checkRoute(serveSite, siteHost, "/counter-finder?next=//example.invalid", 302, "http://127.0.0.1:8751/counter-finder/");
+await checkRoute(serveSite, siteHost, "/counter-finder/", 200);
+for (const path of ["//example.invalid/counter-finder", "/\\example.invalid/counter-finder", "/unknown"]) {
+  await checkRoute(serveSite, siteHost, path, 404);
+}
+await checkRoute(serveData, "127.0.0.1:8752", "/counter-finder", 404);
 
 // Use the checked-out release. This test never falls back to the public data host.
 const read = file => readFile(new URL(file, import.meta.url));

@@ -4,6 +4,7 @@ import {createServer} from "node:http";
 import {execFileSync} from "node:child_process";
 import {access, readFile} from "node:fs/promises";
 import {extname} from "node:path";
+import {pathToFileURL} from "node:url";
 
 const host = "127.0.0.1";
 const sitePort = 8751, dataPort = 8752;
@@ -27,16 +28,23 @@ const files = new Set(execFileSync("git", ["ls-files", "-z"], {cwd: site, encodi
   .split("\0").filter(file => !/(^|\/)(?:\.|tests\/|preview\.mjs|package(?:-lock)?\.json)/.test(file))
   .map(file => "/" + file));
 
-function serve(port, isData) {
-  createServer(async (req, res) => {
+// Build redirect targets only from tracked directories and the fixed preview origin.
+const redirects = new Map();
+for (const file of files) {
+  if (file === "/index.html" || !file.endsWith("/index.html")) continue;
+  const directory = file.slice(0, -"/index.html".length);
+  redirects.set(directory, siteOrigin + directory + "/");
+}
+
+function previewHandler(port, isData) {
+  return async (req, res) => {
     res.setHeader("Cache-Control", "no-store");
     if (req.headers.host !== `${host}:${port}` || !["GET", "HEAD"].includes(req.method)) {
       return res.writeHead(403).end();
     }
     const [pathname] = req.url.split("?");
-    if (!isData && files.has(pathname + "/index.html")) {
-      return res.writeHead(302, {Location: pathname + "/"}).end();
-    }
+    const redirect = !isData && redirects.get(pathname);
+    if (redirect) return res.writeHead(302, {Location: redirect}).end();
     const path = pathname.endsWith("/") ? pathname + "index.html" : pathname;
     const type = types[extname(path)];
     if (!type || !(isData ? assets.includes(path) : files.has(path))) {
@@ -54,9 +62,13 @@ function serve(port, isData) {
     } catch {
       res.writeHead(404).end();
     }
-  }).listen(port, host);
+  };
 }
 
-serve(dataPort, true);
-serve(sitePort, false);
-console.log(`Counter Finder at ${siteOrigin}/counter-finder/ with model assets from ${dataOrigin}`);
+export const serveSite = previewHandler(sitePort, false);
+export const serveData = previewHandler(dataPort, true);
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  createServer(serveData).listen(dataPort, host);
+  createServer(serveSite).listen(sitePort, host);
+  console.log(`Counter Finder at ${siteOrigin}/counter-finder/ with model assets from ${dataOrigin}`);
+}
