@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Formation Builder - WOS Nerds</title>
     <link rel="stylesheet" href="/dist/css/tailwind.css?v=2">
+    <link rel="stylesheet" href="/css/darkmode.css">
     <style>
         .message-bar {
             height: 40px;
@@ -14,17 +15,17 @@
         }
         /* Formation results styles */
         .formation-container {
-            border: 1px solid #e5e7eb;
+            border: 1px solid var(--wos-line, #e5e7eb);
             border-radius: 0.5rem;
             margin-bottom: 1rem;
             padding: 1rem;
-            background-color: #f9fafb;
+            background-color: var(--wos-inset, #f9fafb);
         }
         .formation-title {
             font-weight: 600;
             margin-bottom: 0.5rem;
             padding-bottom: 0.5rem;
-            border-bottom: 1px solid #e5e7eb;
+            border-bottom: 1px solid var(--wos-line, #e5e7eb);
         }
         .troop-section {
             display: flex;
@@ -33,17 +34,18 @@
             margin-top: 0.5rem;
         }
         .troop-item {
-            background-color: #f3f4f6;
+            background-color: var(--wos-raised, #f3f4f6);
             border-radius: 0.25rem;
             padding: 0.25rem 0.5rem;
             font-size: 0.875rem;
         }
-        .infantry-item { color: #1e40af; }
-        .lancer-item { color: #047857; }
-        .marksman-item { color: #b91c1c; }
+        .infantry-item { color: var(--wos-link, #1e40af); }
+        .lancer-item { color: var(--wos-positive, #047857); }
+        .marksman-item { color: var(--wos-negative, #b91c1c); }
     </style>
 </head>
 <body class="bg-gray-100 min-h-screen">
+    <script src="/js/darkmode.js"></script>
     <div id="navbar-container"></div>
 
     <!-- Main Content -->

@@ -15,6 +15,18 @@ h2 {
     text-align: center;
 }
 
+body.dark #filters, body.dark #event-details {
+    background: var(--wos-surface);
+    border-color: var(--wos-line);
+}
+body.dark #calendar {
+    --fc-border-color: var(--wos-line);
+    --fc-page-bg-color: var(--wos-surface);
+    --fc-neutral-bg-color: var(--wos-inset);
+    --fc-list-event-hover-bg-color: var(--wos-raised);
+    --fc-today-bg-color: #fbbf241a;
+}
+
 
 #layout {
     display: flex;

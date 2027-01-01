@@ -2,7 +2,7 @@
 body, html {
 	height: 100%;
 	margin: 0;
-	background-color: #e8e8e8;
+	background-color: var(--wos-page, #e8e8e8);
 	overflow-x: hidden;
 }
 
@@ -21,7 +21,7 @@ body, html {
 	position: fixed;
 	top: 0;
 	left: 0;
-	background-color: #f8f9fa;
+	background-color: var(--wos-surface, #f8f9fa);
 	overflow-y: auto;
 }
 
@@ -53,11 +53,11 @@ body, html {
 	vertical-align: middle;
 	border-left: 1px solid rgba(0, 0, 0, 0.1); /* Light border between columns */
 	border-right: 1px solid rgba(0, 0, 0, 0.1); /* Light border on the right */
-	background-color: #fff;
+	background-color: var(--wos-surface, #fff);
 }
 
 .research-tree-table tr:nth-child(even) td {
-	background-color: #f9f9f9; /* Alternate row background color */
+	background-color: var(--wos-inset, #f9f9f9); /* Alternate row background color */
 }
 
 .research-tree-table {
@@ -67,7 +67,7 @@ body, html {
 /* Research Card */
 .research-card {
 	padding: 15px;
-	background-color: #fff;
+	background-color: var(--wos-surface, #fff);
 	border-radius: 10px;
 	box-shadow: 0px 2px 5px rgba(0, 0, 0, 0.1);
 }
@@ -193,7 +193,7 @@ body, html {
 /* Info/Display Bar (Fixed in Place) */
 .info-bar {
 	width: 250px;
-	background-color: #f0f0f0;
+	background-color: var(--wos-inset, #f0f0f0);
 	padding: 20px;
 	box-shadow: -2px 0 5px rgba(0, 0, 0, 0.1);
 	position: fixed;
@@ -205,11 +205,11 @@ body, html {
 
 .info-bar h4 {
 	margin-bottom: 20px;
-	color: #007bff;
+	color: var(--wos-link, #007bff);
 }
 
 .info-bar p {
-	color: #333;
+	color: var(--wos-text, #333);
 }
 
 /* Active Button Styling */
@@ -249,14 +249,14 @@ body, html {
 .stat-value {
 	flex: 1;
 	text-align: right; /* Ensure the stat value is aligned to the right */
-	color: green; /* Optional: color to distinguish positive stat addition */
+	color: var(--wos-positive, green);
 }
 
 /* Ensure the debug table is visible and placed at the bottom of the page */
 #debug-table {
     width: 100%;            /* Make sure the table takes up full width */
     margin-top: 20px;       /* Add some spacing above the table */
-    background-color: #fff; /* Background color for visibility */
+    background-color: var(--wos-surface, #fff);
     border-collapse: collapse; /* Collapse borders for table */
     text-align: center;     /* Center the text */
 }
@@ -290,7 +290,7 @@ body, html {
 
 .total-resource-time-box {
 	border-top: 1px solid #ccc;
-	background-color: #f9f9f9;
+	background-color: var(--wos-inset, #f9f9f9);
 	padding: 10px;
 }
 
@@ -300,10 +300,10 @@ body, html {
 
 
 .requirement-met {
-    color: green;
+    color: var(--wos-positive, green);
 }
 .requirement-not-met {
-    color: red;
+    color: var(--wos-negative, red);
 }
 .requirements-section {
 	text-align: center; /* Center the entire section */

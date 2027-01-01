@@ -11,8 +11,6 @@
 }
 
 @layer components {
-  /* Navbar Links are now directly in the HTML with unique colors */
-  
   .wos-btn {
     @apply px-3 py-2 bg-blue-500 text-white rounded-md hover:bg-blue-600 
            transition-all duration-200 text-sm md:text-base shadow-sm 

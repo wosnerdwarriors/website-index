@@ -1,5 +1,10 @@
 {
   "dataSources": {
+    "counterFinder": {
+      "url": "https://data.wosnerds.com/data/counter-finder/v12.1-sp-general-62/",
+      "catalogIntegrity": "sha256-BRCQXq+/C0yDh/3aQ+gReCSnO/n06E7HI436F3QMBfs=",
+      "weightsIntegrity": "sha256-QvN8g+ZEvVfu7/6KXDWuipVDHCGeJ/ExwFrCf/uZDzI="
+    },
     "videos": {
       "url": "https://data.wosnerds.com/data/website-videos.json"
     },

@@ -21,16 +21,5 @@ module.exports = {
       },
     },
   },
-  safelist: [
-    // Navbar color variants used dynamically in JS
-    'bg-slate-600', 'hover:bg-slate-700',
-    'bg-emerald-600', 'hover:bg-emerald-700',
-    'bg-amber-600', 'hover:bg-amber-700',
-    'bg-indigo-600', 'hover:bg-indigo-700',
-    'bg-rose-600', 'hover:bg-rose-700',
-    'bg-teal-700', 'hover:bg-teal-800',
-    'bg-zinc-700', 'hover:bg-zinc-800'
-  ],
-
   plugins: [],
 }

@@ -3,11 +3,15 @@
   "version": "1.0.0",
   "description": "WOS Nerds Website",
   "scripts": {
+    "preview:counter-finder": "node ./counter-finder/preview.mjs",
+    "test:counter-finder": "node ./counter-finder/tests/release.mjs",
+    "test:theme": "node ./tests/theme.mjs",
+    "test:navigation": "node ./tests/navigation.mjs",
     "build:css": "npx tailwindcss -i ./tailwind/input.css -o ./dist/css/tailwind.css",
     "watch:css": "npx tailwindcss -i ./tailwind/input.css -o ./dist/css/tailwind.css --watch",
     "test:calculator": "node ./calculator/tests/run-tests.mjs",
     "test:bear": "node ./bear-calc/tests/optimizer-tests.mjs",
-    "test": "npm run test:calculator && npm run test:bear"
+    "test": "npm run test:navigation && npm run test:theme && npm run test:calculator && npm run test:bear"
   },
   "devDependencies": {
     "tailwindcss": "^3.4.17"
